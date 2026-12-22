@@ -1,0 +1,255 @@
+[
+    {
+        "id": "49f00b3b54d0c3f9",
+        "type": "tab",
+        "label": "衣櫃防潮警報系統",
+        "disabled": false,
+        "info": "接收 ESP32 DHT11 溫溼度資料並監控蜂鳴器警報狀態"
+    },
+    {
+        "id": "fe24a9b223cad2c8",
+        "type": "mqtt in",
+        "z": "49f00b3b54d0c3f9",
+        "name": "接收 ESP32 溫溼度",
+        "topic": "D1546938/aita/esp32/dht22",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "mqtt_broker_clearsky",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 240,
+        "wires": [
+            [
+                "ede7203b74c6f630",
+                "e1573501526457b7"
+            ]
+        ]
+    },
+    {
+        "id": "ede7203b74c6f630",
+        "type": "function",
+        "z": "49f00b3b54d0c3f9",
+        "name": "解析溫溼度與警報狀態",
+        "func": "const data = msg.payload;\n\nconst msgTemp = { payload: data.temperature };\nconst msgHum = { payload: data.humidity };\nconst msgStatus = {\n    payload: data.warning ? \"警告：濕度過高！\" : \"正常\",\n    color: data.warning ? \"#e74c3c\" : \"#2ecc71\"\n};\nconst msgBuzzer = {\n    payload: data.buzzer ? \"ON（蜂鳴器響起）\" : \"OFF（靜音）\"\n};\n\nreturn [msgTemp, msgHum, msgStatus, msgBuzzer];",
+        "outputs": 4,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 400,
+        "y": 240,
+        "wires": [
+            [
+                "4e88ed73975d7b7b"
+            ],
+            [
+                "1d28270fbd59b936"
+            ],
+            [
+                "1e6974f7b7e066d7"
+            ],
+            [
+                "b9b41864276f2fe5"
+            ]
+        ]
+    },
+    {
+        "id": "e1573501526457b7",
+        "type": "debug",
+        "z": "49f00b3b54d0c3f9",
+        "name": "原始 JSON 除錯",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 380,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "1e6974f7b7e066d7",
+        "type": "ui_text",
+        "z": "49f00b3b54d0c3f9",
+        "group": "ui_group_alarm",
+        "order": 1,
+        "width": 6,
+        "height": 2,
+        "name": "警報狀態",
+        "label": "環境狀態",
+        "format": "<font color=\"{{msg.color}}\"><b>{{msg.payload}}</b></font>",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 660,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "b9b41864276f2fe5",
+        "type": "ui_text",
+        "z": "49f00b3b54d0c3f9",
+        "group": "ui_group_alarm",
+        "order": 2,
+        "width": 6,
+        "height": 2,
+        "name": "蜂鳴器狀態",
+        "label": "蜂鳴器",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": "",
+        "color": "#000000",
+        "x": 670,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "4e88ed73975d7b7b",
+        "type": "ui_gauge",
+        "z": "49f00b3b54d0c3f9",
+        "name": "目前溫度",
+        "group": "ui_group_env",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "gtype": "gage",
+        "title": "目前溫度",
+        "label": "°C",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 50,
+        "colors": [
+            "#3498db",
+            "#2ecc71",
+            "#e74c3c"
+        ],
+        "seg1": 20,
+        "seg2": 30,
+        "diff": false,
+        "className": "",
+        "x": 660,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "1d28270fbd59b936",
+        "type": "ui_gauge",
+        "z": "49f00b3b54d0c3f9",
+        "name": "目前濕度",
+        "group": "ui_group_env",
+        "order": 2,
+        "width": 6,
+        "height": 4,
+        "gtype": "gage",
+        "title": "目前濕度（門檻 65%）",
+        "label": "%",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#2ecc71",
+            "#f1c40f",
+            "#e74c3c"
+        ],
+        "seg1": 50,
+        "seg2": 65,
+        "diff": false,
+        "className": "",
+        "x": 660,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "mqtt_broker_clearsky",
+        "type": "mqtt-broker",
+        "name": "MQTT_1",
+        "broker": "mqtt.clearsky.idv.tw",
+        "port": "8883",
+        "tls": "tls_config_clearsky",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "D1546938/aita/esp32/dht11",
+        "birthQos": "0",
+        "birthRetain": "true",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "ui_group_alarm",
+        "type": "ui_group",
+        "name": "警報與蜂鳴器狀態",
+        "tab": "ui_tab_main",
+        "order": 2,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "ui_group_env",
+        "type": "ui_group",
+        "name": "即時感測數值",
+        "tab": "ui_tab_main",
+        "order": 1,
+        "disp": true,
+        "width": "12",
+        "collapse": false
+    },
+    {
+        "id": "tls_config_clearsky",
+        "type": "tls-config",
+        "name": "SSL/TLS Default",
+        "cert": "",
+        "key": "",
+        "ca": "",
+        "certname": "",
+        "keyname": "",
+        "caname": "",
+        "servername": "",
+        "verifyservercert": false,
+        "alpnprotocol": ""
+    },
+    {
+        "id": "ui_tab_main",
+        "type": "ui_tab",
+        "name": "防潮警報監控",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "a4af30108a8f43dd",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
