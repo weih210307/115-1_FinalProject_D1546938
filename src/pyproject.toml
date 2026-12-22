@@ -1,10 +1,12 @@
 [project]
 name = "humidity-monitor"
 version = "0.1.0"
-description = "Add your description here"
+description = "衣櫃防潮警報系統"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "matplotlib>=3.11.2",
-    "paho-mqtt>=2.2.0",
+    "paho-mqtt>=2.1.0",
 ]
+
+[tool.uv.workspace]
+members = []

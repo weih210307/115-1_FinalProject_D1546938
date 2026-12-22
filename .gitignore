@@ -1,0 +1,13 @@
+# Python 虛擬環境
+.venv/
+
+# Python 快取
+__pycache__/
+*.pyc
+
+# 私人連線設定
+.env
+wifi_config.py
+
+# VS Code 設定
+.vscode/

@@ -6,7 +6,7 @@ import dht
 from machine import Pin, PWM
 from umqtt.simple import MQTTClient
 
-# ===== MQTT 設定 =====
+
 broker_addr = "mqtt.clearsky.idv.tw"
 broker_port = 8883
 
@@ -16,22 +16,22 @@ mqtt_pw = "your mqtt password"
 STUDENT_ID = "D1546938"
 client_id = STUDENT_ID.encode()
 
-# ===== Wi-Fi 設定 =====
+
 wifi_ssid = "Your_WiFi_Name"
 wifi_pw = "Your_WiFi_Password"
 
-# ===== DHT11 設定 =====
+
 sensor = dht.DHT11(Pin(4))
 
-# ===== 無源蜂鳴器設定 =====
+
 buzzer = PWM(Pin(25))
 buzzer.freq(100)
 buzzer.duty(0)
 
-# ===== 濕度門檻設定 =====
+
 HUMIDITY_LIMIT = 65
 
-# ===== MQTT Topic =====
+
 TOPIC = (STUDENT_ID + "/aita/esp32/dht22").encode()
 
 INTERVAL = 10
@@ -39,9 +39,8 @@ INTERVAL = 10
 print("目前發布的 Topic：", TOPIC)
 
 
-# ===== 讀取溫溼度 =====
+
 def read_sensor():
-    """讀取DHT11的溫度與濕度。"""
     sensor.measure()
 
     temperature = sensor.temperature()
@@ -50,13 +49,9 @@ def read_sensor():
     return temperature, humidity
 
 
-# ===== 判斷濕度 =====
 def check_humidity(humidity):
-    """判斷濕度是否達到警報門檻。"""
     return humidity >= HUMIDITY_LIMIT
 
-
-# ===== 蜂鳴器控制 =====
 def control_alarm(warning):
     """根據濕度控制蜂鳴器。"""
 
@@ -68,8 +63,6 @@ def control_alarm(warning):
         buzzer.duty(0)
         return "Normal"
 
-
-# ===== Wi-Fi 連線 =====
 station = network.WLAN(network.STA_IF)
 station.active(False)
 time.sleep(1)
@@ -92,8 +85,6 @@ else:
     print("Wi-Fi connected")
     print(station.ifconfig())
 
-
-# ===== MQTT 連線 =====
 mqtt_client = None
 
 if station.isconnected():
@@ -115,23 +106,20 @@ if station.isconnected():
     except Exception as e:
         print("MQTT Error:", repr(e))
         mqtt_client = None
-
-
-# ===== 主程式 =====
 try:
     while True:
 
         try:
-            # ===== 讀取 DHT11 =====
+            
             temperature, humidity = read_sensor()
 
-            # ===== 判斷濕度 =====
+            
             warning = check_humidity(humidity)
 
-            # ===== 控制蜂鳴器 =====
+            
             status = control_alarm(warning)
 
-            # ===== 顯示資料 =====
+          
             print("Temperature:", temperature, "C")
             print("Humidity:", humidity, "%")
             print("Status:", status)
@@ -141,7 +129,7 @@ try:
             else:
                 print("Buzzer: OFF")
 
-            # ===== JSON 資料 =====
+         
             data = {
                 "temperature": temperature,
                 "humidity": humidity,
@@ -152,7 +140,7 @@ try:
 
             payload = json.dumps(data)
 
-            # ===== 發布 MQTT =====
+          
             if mqtt_client is not None:
                 try:
                     mqtt_client.publish(
